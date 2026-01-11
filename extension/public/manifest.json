@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Keyword Highlighter",
+  "version": "0.1.0",
+  "description": "Highlight keywords in web pages to improve reading efficiency",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content-script/index.ts"],
+      "run_at": "document_idle"
+    }
+  ]
+}

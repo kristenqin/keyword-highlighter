@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyword Highlighter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Keyword Highlighter</h1>
+
+    <div class="section">
+      <h2>设置</h2>
+      <label>
+        <input type="checkbox" id="enabled" checked>
+        启用高亮
+      </label>
+    </div>
+
+    <div class="section">
+      <h2>本地词典</h2>
+      <div class="dict-controls">
+        <input type="text" id="word-input" placeholder="添加关键词">
+        <button id="add-word">添加</button>
+      </div>
+      <ul id="dict-list"></ul>
+    </div>
+
+    <div class="section">
+      <p class="version">v0.1.0</p>
+    </div>
+  </div>
+
+  <script type="module" src="popup.ts"></script>
+</body>
+</html>
