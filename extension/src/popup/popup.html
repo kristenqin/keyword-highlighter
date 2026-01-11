@@ -12,17 +12,30 @@
 
     <div class="section">
       <h2>设置</h2>
-      <label>
+      <label class="setting-item">
         <input type="checkbox" id="enabled" checked>
-        启用高亮
+        <span>启用高亮</span>
       </label>
+
+      <label class="setting-item">
+        <span>高亮颜色</span>
+        <input type="color" id="highlight-color" value="#ffeb3b">
+      </label>
+
+      <div class="actions">
+        <button id="refresh-btn" class="btn-primary">刷新高亮</button>
+        <button id="clear-btn" class="btn-secondary">清除高亮</button>
+      </div>
     </div>
 
     <div class="section">
       <h2>本地词典</h2>
+      <div class="stats">
+        <span id="dict-count">词典：0 个关键词</span>
+      </div>
       <div class="dict-controls">
         <input type="text" id="word-input" placeholder="添加关键词">
-        <button id="add-word">添加</button>
+        <button id="add-word" class="btn-add">添加</button>
       </div>
       <ul id="dict-list"></ul>
     </div>
