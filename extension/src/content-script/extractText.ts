@@ -63,6 +63,7 @@ function hasExcludedAncestor(node: Node): boolean {
  * @returns 文本节点信息数组
  */
 export function extractTextNodes(): TextNodeInfo[] {
+  console.log('[提取文本] 开始提取文本节点');
   const textNodes: TextNodeInfo[] = [];
 
   // 创建 TreeWalker 来遍历所有文本节点
@@ -99,6 +100,14 @@ export function extractTextNodes(): TextNodeInfo[] {
       });
     }
     currentNode = walker.nextNode();
+  }
+
+  console.log(`[提取文本] 找到 ${textNodes.length} 个文本节点`);
+  if (textNodes.length > 0) {
+    console.log('[提取文本] 前几个节点示例:', textNodes.slice(0, 3).map(n => ({
+      文本: n.text.substring(0, 50),
+      父标签: n.parent.tagName
+    })));
   }
 
   return textNodes;

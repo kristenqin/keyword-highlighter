@@ -18,6 +18,7 @@ function injectStyles(config: HighlightConfig): void {
   if (styleInjected) {
     // 只更新 CSS 变量
     document.documentElement.style.setProperty('--highlight-color', config.highlightColor);
+    console.log('[注入样式] 更新 CSS 变量，颜色:', config.highlightColor);
     return;
   }
 
@@ -41,6 +42,7 @@ function injectStyles(config: HighlightConfig): void {
   document.head.appendChild(style);
   document.documentElement.style.setProperty('--highlight-color', config.highlightColor);
   styleInjected = true;
+  console.log('[注入样式] 样式已注入，颜色:', config.highlightColor);
 }
 
 /**
@@ -52,16 +54,13 @@ function escapeRegExp(text: string): string {
 
 /**
  * 创建关键词匹配正则表达式
- * 支持中文分词边界
+ * 对于中文关键词，直接全文匹配
  */
 function createKeywordRegex(keyword: string): RegExp {
   const escaped = escapeRegExp(keyword);
-  // 中文字符边界：前后可以是非中文字符、标点符号或字符串开头/结尾
-  // 使用 Unicode 范围：\u4e00-\u9fa5 表示中文字符
-  return new RegExp(
-    `(?<![\\u4e00-\\u9fa5])${escaped}(?![\\u4e00-\\u9fa5])`,
-    'g'
-  );
+  // 简化匹配逻辑：直接全文匹配，不做边界限制
+  // 这样可以匹配 "价值" 在 "价值观" 中，也可以匹配独立的 "价值"
+  return new RegExp(escaped, 'g');
 }
 
 /**
@@ -100,6 +99,8 @@ function highlightInTextNode(
     return;
   }
 
+  console.log(`[高亮文本节点] 在文本中找到 ${matches.length} 个匹配:`, text.substring(0, 50));
+
   // 按位置排序并去重（避免重叠）
   matches.sort((a, b) => a.index - b.index);
 
@@ -112,6 +113,8 @@ function highlightInTextNode(
       lastEnd = match.index + match.length;
     }
   }
+
+  console.log(`[高亮文本节点] 过滤后: ${filteredMatches.length} 个匹配`);
 
   // 从后往前替换（避免索引变化）
   const fragment = document.createDocumentFragment();
@@ -141,6 +144,7 @@ function highlightInTextNode(
 
   // 替换原始文本节点
   parent.replaceChild(fragment, node);
+  console.log('[高亮文本节点] 成功替换节点');
 }
 
 /**
@@ -155,7 +159,10 @@ export function renderHighlights(
   keywords: string[],
   config: HighlightConfig
 ): void {
+  console.log(`[渲染高亮] 开始，文本节点数: ${textNodes.length}，关键词:`, keywords);
+
   if (keywords.length === 0 || textNodes.length === 0) {
+    console.log('[渲染高亮] 没有关键词或文本节点，跳过');
     return;
   }
 
@@ -164,15 +171,20 @@ export function renderHighlights(
 
   // 限制关键词数量
   const limitedKeywords = keywords.slice(0, config.maxKeywords);
+  console.log(`[渲染高亮] 使用 ${limitedKeywords.length} 个关键词 (最大: ${config.maxKeywords})`);
 
   // 对每个文本节点进行高亮
+  let processedCount = 0;
   for (const textNode of textNodes) {
     try {
       highlightInTextNode(textNode, limitedKeywords);
+      processedCount++;
     } catch (error) {
-      console.error('[Keyword Highlighter] Failed to highlight node:', error);
+      console.error('[关键词高亮插件] 高亮节点失败:', error);
     }
   }
+
+  console.log(`[渲染高亮] 已处理 ${processedCount} 个文本节点`);
 }
 
 /**
