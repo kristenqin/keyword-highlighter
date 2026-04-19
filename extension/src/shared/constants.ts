@@ -1,7 +1,7 @@
 /**
  * 云端 API 地址
  */
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 /**
  * 默认高亮配置
