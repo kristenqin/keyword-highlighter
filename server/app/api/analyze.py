@@ -1,20 +1,16 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+
 from app.schemas import AnalyzeRequest, AnalyzeResponse
+from app.core.keyword_extractor import KeywordExtractor
 
 router = APIRouter()
+extractor = KeywordExtractor()
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze_text(request: AnalyzeRequest):
-    """
-    分析文本并提取关键词
+    if not request.text or len(request.text.strip()) < 10:
+        raise HTTPException(status_code=400, detail="文本长度不足（至少 10 字符）")
 
-    此为占位符实现，后续将集成分词、候选生成和评分逻辑
-    """
-    # TODO: 实现分词、关键词提取和评分逻辑
-    # 1. 调用 tokenizer 进行分词
-    # 2. 调用 candidate 生成候选关键词
-    # 3. 调用 scoring 进行评分排序
-
-    # 暂时返回空列表
-    return AnalyzeResponse(keywords=[])
+    keywords = extractor.extract(request.text)
+    return AnalyzeResponse(keywords=[kw["text"] for kw in keywords])
