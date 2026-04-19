@@ -180,3 +180,39 @@ button {
   font-size: 12px;
   margin: 0;
 }
+
+.btn-cloud {
+  flex: 1;
+  background-color: #34a853;
+  color: white;
+}
+
+.btn-cloud:hover {
+  background-color: #2d8f47;
+}
+
+.btn-cloud:disabled {
+  background-color: #a8d5b5;
+  cursor: not-allowed;
+}
+
+.cloud-status {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.cloud-status.hidden {
+  display: none;
+}
+
+.cloud-status.success {
+  background-color: #e6f4ea;
+  color: #1e7e34;
+}
+
+.cloud-status.error {
+  background-color: #fce8e6;
+  color: #c5221f;
+}

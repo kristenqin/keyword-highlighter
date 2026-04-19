@@ -1,40 +1,26 @@
 import { getDict, addWord, removeWord } from '../storage/localDict';
 import { getConfig, saveConfig } from '../storage/config';
 
-// 初始化
 async function init() {
   await loadConfig();
   await loadDict();
   setupEventListeners();
 }
 
-// 加载配置
 async function loadConfig() {
   const config = await getConfig();
-
   const enabledCheckbox = document.getElementById('enabled') as HTMLInputElement;
   const colorInput = document.getElementById('highlight-color') as HTMLInputElement;
-
-  if (enabledCheckbox) {
-    enabledCheckbox.checked = config.enabled;
-  }
-
-  if (colorInput) {
-    colorInput.value = config.highlightColor;
-  }
+  if (enabledCheckbox) enabledCheckbox.checked = config.enabled;
+  if (colorInput) colorInput.value = config.highlightColor;
 }
 
-// 加载词典列表
 async function loadDict() {
   const dict = await getDict();
   const listEl = document.getElementById('dict-list');
   const countEl = document.getElementById('dict-count');
 
-  // 更新统计
-  if (countEl) {
-    countEl.textContent = `词典：${dict.length} 个关键词`;
-  }
-
+  if (countEl) countEl.textContent = `词典：${dict.length} 个关键词`;
   if (!listEl) return;
 
   listEl.innerHTML = '';
@@ -47,7 +33,6 @@ async function loadDict() {
     listEl.appendChild(li);
   });
 
-  // 为删除按钮添加事件
   document.querySelectorAll('.remove-btn').forEach(btn => {
     btn.addEventListener('click', async (e) => {
       const word = (e.target as HTMLElement).getAttribute('data-word');
@@ -59,17 +44,21 @@ async function loadDict() {
   });
 }
 
-// 发送消息到当前标签页
 async function sendMessageToCurrentTab(message: any) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab.id) {
-    chrome.tabs.sendMessage(tab.id, message);
+    return chrome.tabs.sendMessage(tab.id, message);
   }
 }
 
-// 设置事件监听
+function showCloudStatus(msg: string, isError = false) {
+  const el = document.getElementById('cloud-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `cloud-status ${isError ? 'error' : 'success'}`;
+}
+
 function setupEventListeners() {
-  // 添加词条
   const addBtn = document.getElementById('add-word');
   const wordInput = document.getElementById('word-input') as HTMLInputElement;
 
@@ -82,14 +71,10 @@ function setupEventListeners() {
     }
   });
 
-  // 回车添加
   wordInput?.addEventListener('keypress', async (e) => {
-    if (e.key === 'Enter') {
-      addBtn?.click();
-    }
+    if (e.key === 'Enter') addBtn?.click();
   });
 
-  // 启用/禁用开关
   const enabledCheckbox = document.getElementById('enabled') as HTMLInputElement;
   enabledCheckbox?.addEventListener('change', async () => {
     const config = await getConfig();
@@ -97,7 +82,6 @@ function setupEventListeners() {
     await saveConfig(config);
   });
 
-  // 颜色选择器
   const colorInput = document.getElementById('highlight-color') as HTMLInputElement;
   colorInput?.addEventListener('change', async () => {
     const config = await getConfig();
@@ -105,18 +89,39 @@ function setupEventListeners() {
     await saveConfig(config);
   });
 
-  // 刷新高亮按钮
-  const refreshBtn = document.getElementById('refresh-btn');
-  refreshBtn?.addEventListener('click', () => {
+  document.getElementById('refresh-btn')?.addEventListener('click', () => {
     sendMessageToCurrentTab({ action: 'highlight' });
   });
 
-  // 清除高亮按钮
-  const clearBtn = document.getElementById('clear-btn');
-  clearBtn?.addEventListener('click', () => {
+  document.getElementById('clear-btn')?.addEventListener('click', () => {
     sendMessageToCurrentTab({ action: 'clear' });
+  });
+
+  document.getElementById('analyze-btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('analyze-btn') as HTMLButtonElement;
+    btn.disabled = true;
+    btn.textContent = '分析中…';
+    showCloudStatus('正在调用云端分析…');
+
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab.id) throw new Error('无法获取当前标签页');
+
+      // 让 content script 触发云端分析并高亮
+      const result = await chrome.tabs.sendMessage(tab.id, { action: 'analyzeAndHighlight' });
+      if (result?.count > 0) {
+        showCloudStatus(`云端提取了 ${result.count} 个关键词`);
+      } else {
+        showCloudStatus('云端未返回关键词，请确认服务已启动', true);
+      }
+    } catch (e) {
+      showCloudStatus('云端服务不可用', true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '云端分析';
+    }
   });
 }
 
-// 页面加载完成后初始化
 document.addEventListener('DOMContentLoaded', init);
+
