@@ -114,6 +114,48 @@ export function extractTextNodes(): TextNodeInfo[] {
 }
 
 /**
+ * 从指定节点列表中提取文本节点（用于增量高亮）
+ */
+export function extractTextNodesFromNodes(nodes: Node[]): TextNodeInfo[] {
+  const textNodes: TextNodeInfo[] = [];
+
+  for (const root of nodes) {
+    const walker = document.createTreeWalker(
+      root,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node: Node): number {
+          const text = node.textContent?.trim() || '';
+          if (text.length === 0) return NodeFilter.FILTER_REJECT;
+          if (hasExcludedAncestor(node)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      }
+    );
+
+    // root 本身可能就是文本节点
+    if (root.nodeType === Node.TEXT_NODE) {
+      const text = root.textContent?.trim() || '';
+      const parent = root.parentElement;
+      if (text.length > 0 && parent && !hasExcludedAncestor(root)) {
+        textNodes.push({ node: root, text: root.textContent || '', parent });
+      }
+    }
+
+    let current = walker.nextNode();
+    while (current) {
+      const parent = current.parentElement;
+      if (parent) {
+        textNodes.push({ node: current, text: current.textContent || '', parent });
+      }
+      current = walker.nextNode();
+    }
+  }
+
+  return textNodes;
+}
+
+/**
  * 从 DOM 中提取纯文本内容（用于发送到云端分析）
  *
  * @returns 拼接后的文本字符串
@@ -121,4 +163,51 @@ export function extractTextNodes(): TextNodeInfo[] {
 export function extractText(): string {
   const textNodes = extractTextNodes();
   return textNodes.map(node => node.text).join(' ');
+}
+
+const BLOCK_TAGS = new Set([
+  'P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+  'BLOCKQUOTE', 'TD', 'TH', 'FIGCAPTION', 'SECTION', 'ARTICLE',
+]);
+
+export interface ParagraphInfo {
+  id: string;
+  element: Element;
+  text: string;
+  textNodes: TextNodeInfo[];
+}
+
+/**
+ * 按块级元素切分段落，每个段落包含其文本节点列表
+ */
+export function extractParagraphs(): ParagraphInfo[] {
+  const paragraphs: ParagraphInfo[] = [];
+  let idx = 0;
+
+  const walker = document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_ELEMENT,
+    {
+      acceptNode(node: Node): number {
+        const el = node as Element;
+        if (shouldExcludeElement(el)) return NodeFilter.FILTER_REJECT;
+        if (BLOCK_TAGS.has(el.tagName)) return NodeFilter.FILTER_ACCEPT;
+        return NodeFilter.FILTER_SKIP;
+      }
+    }
+  );
+
+  let el = walker.nextNode() as Element | null;
+  while (el) {
+    const textNodes = extractTextNodesFromNodes([el]);
+    const text = textNodes.map(n => n.text).join(' ').trim();
+    if (text.length >= 10) {
+      const id = `p-${idx++}`;
+      el.setAttribute('data-paragraph-id', id);
+      paragraphs.push({ id, element: el, text, textNodes });
+    }
+    el = walker.nextNode() as Element | null;
+  }
+
+  return paragraphs;
 }

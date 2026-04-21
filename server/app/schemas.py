@@ -2,10 +2,26 @@ from pydantic import BaseModel
 
 
 class AnalyzeRequest(BaseModel):
-    """分析请求"""
     text: str
 
 
 class AnalyzeResponse(BaseModel):
-    """分析响应"""
     keywords: list[str]
+
+
+class ParagraphInput(BaseModel):
+    id: str
+    text: str
+
+
+class ParagraphResult(BaseModel):
+    id: str
+    keywords: list[str]
+
+
+class AnalyzeParagraphsRequest(BaseModel):
+    paragraphs: list[ParagraphInput]
+
+
+class AnalyzeParagraphsResponse(BaseModel):
+    paragraphs: list[ParagraphResult]

@@ -169,15 +169,11 @@ export function renderHighlights(
   // 注入样式
   injectStyles(config);
 
-  // 限制关键词数量
-  const limitedKeywords = keywords.slice(0, config.maxKeywords);
-  console.log(`[渲染高亮] 使用 ${limitedKeywords.length} 个关键词 (最大: ${config.maxKeywords})`);
-
   // 对每个文本节点进行高亮
   let processedCount = 0;
   for (const textNode of textNodes) {
     try {
-      highlightInTextNode(textNode, limitedKeywords);
+      highlightInTextNode(textNode, keywords);
       processedCount++;
     } catch (error) {
       console.error('[关键词高亮插件] 高亮节点失败:', error);

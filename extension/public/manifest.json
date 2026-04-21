@@ -11,8 +11,14 @@
     "http://*/*",
     "https://*/*"
   ],
+  "icons": {
+    "128": "启用状态.png"
+  },
   "action": {
-    "default_popup": "src/popup/popup.html"
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "128": "启用状态.png"
+    }
   },
   "background": {
     "service_worker": "src/background/index.ts",

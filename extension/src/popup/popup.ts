@@ -107,15 +107,39 @@ function setupEventListeners() {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab.id) throw new Error('无法获取当前标签页');
 
-      // 让 content script 触发云端分析并高亮
-      const result = await chrome.tabs.sendMessage(tab.id, { action: 'analyzeAndHighlight' });
-      if (result?.count > 0) {
-        showCloudStatus(`云端提取了 ${result.count} 个关键词`);
+      // 先让 content script 提取页面文本
+      let pageText = '';
+      try {
+        const textResult = await chrome.tabs.sendMessage(tab.id, { action: 'getPageText' });
+        pageText = textResult?.text || '';
+      } catch {
+        showCloudStatus('请先刷新当前页面，再点云端分析', true);
+        return;
+      }
+
+      if (!pageText || pageText.length < 50) {
+        showCloudStatus('页面文本太短，无法分析', true);
+        return;
+      }
+
+      // 通过 background 调云端 API
+      const result = await chrome.runtime.sendMessage({
+        action: 'analyzeText',
+        text: pageText.slice(0, 5000),
+      });
+
+      if (result?.keywords?.length > 0) {
+        // 把关键词发给 content script 渲染
+        await chrome.tabs.sendMessage(tab.id, {
+          action: 'highlightKeywords',
+          keywords: result.keywords,
+        });
+        showCloudStatus(`云端提取了 ${result.keywords.length} 个关键词`);
       } else {
         showCloudStatus('云端未返回关键词，请确认服务已启动', true);
       }
     } catch (e) {
-      showCloudStatus('云端服务不可用', true);
+      showCloudStatus('操作失败：' + String(e), true);
     } finally {
       btn.disabled = false;
       btn.textContent = '云端分析';

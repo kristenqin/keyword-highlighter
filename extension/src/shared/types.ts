@@ -37,3 +37,21 @@ export interface AnalyzeRequest {
 export interface AnalyzeResponse {
   keywords: string[];
 }
+
+export interface ParagraphInput {
+  id: string;
+  text: string;
+}
+
+export interface ParagraphResult {
+  id: string;
+  keywords: string[];
+}
+
+export interface AnalyzeParagraphsRequest {
+  paragraphs: ParagraphInput[];
+}
+
+export interface AnalyzeParagraphsResponse {
+  paragraphs: ParagraphResult[];
+}

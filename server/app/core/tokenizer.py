@@ -6,7 +6,7 @@ from typing import Optional
 
 from app.core.utils import split_sentences
 
-VALID_POS = {"n", "nr", "ns", "nt", "nz", "v", "vn", "a", "ad", "an", "i", "j", "l"}
+VALID_POS = {"n", "nr", "ns", "nt", "nz", "vn", "a", "ad", "an", "i", "j", "l"}
 
 jieba.initialize()
 
