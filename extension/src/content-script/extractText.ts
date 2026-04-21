@@ -167,7 +167,7 @@ export function extractText(): string {
 
 const BLOCK_TAGS = new Set([
   'P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
-  'BLOCKQUOTE', 'TD', 'TH', 'FIGCAPTION', 'SECTION', 'ARTICLE',
+  'BLOCKQUOTE', 'TD', 'TH', 'FIGCAPTION', 'SECTION', 'ARTICLE', 'DIV',
 ]);
 
 export interface ParagraphInfo {
@@ -178,12 +178,15 @@ export interface ParagraphInfo {
 }
 
 /**
- * 按块级元素切分段落，每个段落包含其文本节点列表
+ * 按块级元素切分段落，每个段落包含其文本节点列表。
+ * 只保留"叶子"块级元素（祖先中没有其他块级元素），避免同一文本节点被多个段落共享。
  */
 export function extractParagraphs(): ParagraphInfo[] {
   const paragraphs: ParagraphInfo[] = [];
   let idx = 0;
 
+  // Collect all candidate block elements
+  const candidates: Element[] = [];
   const walker = document.createTreeWalker(
     document.body,
     NodeFilter.SHOW_ELEMENT,
@@ -199,14 +202,29 @@ export function extractParagraphs(): ParagraphInfo[] {
 
   let el = walker.nextNode() as Element | null;
   while (el) {
-    const textNodes = extractTextNodesFromNodes([el]);
+    candidates.push(el);
+    el = walker.nextNode() as Element | null;
+  }
+
+  // Keep only leaf candidates: those whose ancestor is not also a candidate
+  const candidateSet = new Set(candidates);
+  const leaves = candidates.filter(el => {
+    let parent = el.parentElement;
+    while (parent && parent !== document.body) {
+      if (candidateSet.has(parent)) return false;
+      parent = parent.parentElement;
+    }
+    return true;
+  });
+
+  for (const leaf of leaves) {
+    const textNodes = extractTextNodesFromNodes([leaf]);
     const text = textNodes.map(n => n.text).join(' ').trim();
     if (text.length >= 10) {
       const id = `p-${idx++}`;
-      el.setAttribute('data-paragraph-id', id);
-      paragraphs.push({ id, element: el, text, textNodes });
+      leaf.setAttribute('data-paragraph-id', id);
+      paragraphs.push({ id, element: leaf, text, textNodes });
     }
-    el = walker.nextNode() as Element | null;
   }
 
   return paragraphs;

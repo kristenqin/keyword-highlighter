@@ -7,18 +7,22 @@ import { logger } from '../shared/logger';
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-// paragraph_id → keywords cache
-let cachedParagraphKeywords: Map<string, string[]> = new Map();
+// Cache uses element references directly — stable across re-renders, no ID matching needed
+let cachedHighlights: Array<{ element: Element; keywords: string[] }> = [];
 let cloudKeywordsFetched = false;
 
 const observer = new MutationObserver((mutations) => {
   const newNodes: Node[] = [];
   for (const mutation of mutations) {
     for (const node of Array.from(mutation.addedNodes)) {
-      if (
-        node.nodeType === Node.ELEMENT_NODE &&
-        (node as Element).classList?.contains('keyword-highlight')
-      ) {
+      // Skip <mark> elements we inserted
+      if (node.nodeType === Node.ELEMENT_NODE &&
+          (node as Element).classList?.contains('keyword-highlight')) {
+        continue;
+      }
+      // Skip text nodes inside our marks — these are rendering artifacts, not new content
+      if (node.nodeType === Node.TEXT_NODE &&
+          node.parentElement?.classList?.contains('keyword-highlight')) {
         continue;
       }
       newNodes.push(node);
@@ -40,7 +44,8 @@ async function highlightPage(): Promise<void> {
 
     const config = await getConfig();
     if (!config.enabled) {
-      safeClear();
+      clearHighlights();
+      cachedHighlights = [];
       return;
     }
 
@@ -48,24 +53,21 @@ async function highlightPage(): Promise<void> {
     const localKeywords = dict.map(entry => entry.word);
 
     if (localKeywords.length > 0) {
-      // Local dict: apply globally to all text nodes
-      safeClear();
+      clearHighlights();
+      cachedHighlights = [];
       renderHighlights(extractTextNodes(), localKeywords, config);
       return;
     }
 
-    // Cloud: paragraph-aware analysis
     if (!cloudKeywordsFetched) {
       await fetchAndHighlightParagraphs();
     } else {
-      // Re-render from cache
-      safeClear();
-      const paragraphs = extractParagraphs();
-      for (const para of paragraphs) {
-        const keywords = cachedParagraphKeywords.get(para.id) ?? [];
-        if (keywords.length > 0) {
-          renderHighlights(para.textNodes, keywords, config);
-        }
+      // Re-render from cache using stored element refs
+      clearHighlights();
+      for (const { element, keywords } of cachedHighlights) {
+        if (!document.body.contains(element)) continue;
+        const textNodes = extractTextNodesFromNodes([element]);
+        renderHighlights(textNodes, keywords, config);
       }
     }
   } catch (error) {
@@ -77,9 +79,10 @@ async function highlightPage(): Promise<void> {
 
 async function fetchAndHighlightParagraphs(): Promise<void> {
   cloudKeywordsFetched = true;
-  cachedParagraphKeywords = new Map();
+  cachedHighlights = [];
 
   const paragraphs = extractParagraphs();
+  logger.debug(`extractParagraphs found ${paragraphs.length} paragraphs`);
   if (paragraphs.length === 0) return;
 
   const config = await getConfig();
@@ -92,20 +95,23 @@ async function fetchAndHighlightParagraphs(): Promise<void> {
 
     if (!response?.paragraphs?.length) return;
 
-    // Build cache
+    // Build id → paragraph map for lookup
+    const paraMap = new Map<string, ParagraphInfo>(paragraphs.map(p => [p.id, p]));
+
     for (const result of response.paragraphs) {
-      if (result.keywords?.length > 0) {
-        cachedParagraphKeywords.set(result.id, result.keywords);
-      }
+      if (!result.keywords?.length) continue;
+      const para = paraMap.get(result.id);
+      if (!para) continue;
+      // Store element reference (not ID) for stable re-renders
+      cachedHighlights.push({ element: para.element, keywords: result.keywords });
     }
 
-    logger.debug(`Paragraph analysis: ${cachedParagraphKeywords.size} paragraphs with keywords`);
+    logger.debug(`Rendering ${cachedHighlights.length} paragraphs`);
 
-    // Render per paragraph
-    safeClear();
-    const paraMap = new Map<string, ParagraphInfo>(paragraphs.map(p => [p.id, p]));
-    for (const [pid, keywords] of cachedParagraphKeywords) {
-      const para = paraMap.get(pid);
+    // Text node refs from initial extractParagraphs() are still valid —
+    // no DOM changes happened during the API call.
+    for (const { element, keywords } of cachedHighlights) {
+      const para = paraMap.get(element.getAttribute('data-paragraph-id') ?? '');
       if (para) renderHighlights(para.textNodes, keywords, config);
     }
   } catch (e) {
@@ -115,9 +121,9 @@ async function fetchAndHighlightParagraphs(): Promise<void> {
 
 async function analyzeAndHighlight(): Promise<number> {
   cloudKeywordsFetched = false;
-  cachedParagraphKeywords = new Map();
+  cachedHighlights = [];
   await fetchAndHighlightParagraphs();
-  return cachedParagraphKeywords.size;
+  return cachedHighlights.length;
 }
 
 function debouncedHighlight(delay: number = 300): void {
@@ -146,23 +152,19 @@ function debouncedIncrementalHighlight(nodes: Node[]): void {
       return;
     }
 
-    // Small addition: apply cached keywords
+    // Small addition: apply cached keywords to new nodes only
     const dict = await getDict();
     const localKeywords = dict.map(e => e.word);
     const config = await getConfig();
-
-    observer.disconnect();
     const textNodes = extractTextNodesFromNodes(toProcess);
 
+    observer.disconnect();
     if (localKeywords.length > 0) {
       renderHighlights(textNodes, localKeywords, config);
-    } else if (cachedParagraphKeywords.size > 0) {
-      // Use the closest paragraph's keywords
-      const allKeywords = Array.from(cachedParagraphKeywords.values()).flat();
-      const unique = [...new Set(allKeywords)];
-      renderHighlights(textNodes, unique, config);
+    } else if (cachedHighlights.length > 0) {
+      const allKeywords = [...new Set(cachedHighlights.flatMap(h => h.keywords))];
+      renderHighlights(textNodes, allKeywords, config);
     }
-
     observer.observe(document.body, { childList: true, subtree: true });
   }, 500);
 }
@@ -178,7 +180,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     highlightPage().then(() => sendResponse({ success: true }));
   } else if (message.action === 'clear') {
     safeClear();
-    cachedParagraphKeywords = new Map();
+    cachedHighlights = [];
     cloudKeywordsFetched = false;
     sendResponse({ success: true });
   } else if (message.action === 'analyzeAndHighlight') {
@@ -186,7 +188,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   } else if (message.action === 'getPageText') {
     sendResponse({ text: extractText() });
   } else if (message.action === 'highlightKeywords') {
-    // Legacy: flat keyword list → apply globally
     const keywords: string[] = message.keywords;
     cloudKeywordsFetched = true;
     getConfig().then(config => {

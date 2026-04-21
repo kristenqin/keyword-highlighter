@@ -16,9 +16,7 @@ let styleInjected = false;
  */
 function injectStyles(config: HighlightConfig): void {
   if (styleInjected) {
-    // 只更新 CSS 变量
     document.documentElement.style.setProperty('--highlight-color', config.highlightColor);
-    console.log('[注入样式] 更新 CSS 变量，颜色:', config.highlightColor);
     return;
   }
 
@@ -26,23 +24,22 @@ function injectStyles(config: HighlightConfig): void {
   style.id = 'keyword-highlighter-styles';
   style.textContent = `
     mark.${HIGHLIGHT_CLASS} {
-      background-color: var(--highlight-color, ${config.highlightColor});
+      background-color: transparent;
       color: inherit;
-      padding: 0 2px;
-      border-radius: 2px;
-      transition: background-color 0.2s ease;
+      text-decoration: underline;
+      text-decoration-color: #3b82f6;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
       cursor: default;
     }
 
     mark.${HIGHLIGHT_CLASS}:hover {
-      filter: brightness(0.9);
+      text-decoration-color: #1d4ed8;
     }
   `;
 
   document.head.appendChild(style);
-  document.documentElement.style.setProperty('--highlight-color', config.highlightColor);
   styleInjected = true;
-  console.log('[注入样式] 样式已注入，颜色:', config.highlightColor);
 }
 
 /**
