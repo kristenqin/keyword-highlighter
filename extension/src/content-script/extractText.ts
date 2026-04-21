@@ -160,9 +160,33 @@ export function extractTextNodesFromNodes(nodes: Node[]): TextNodeInfo[] {
  *
  * @returns 拼接后的文本字符串
  */
+function joinForAnalysis(parts: string[]): string {
+  let out = '';
+  for (const part of parts) {
+    if (!part) continue;
+    if (!out) {
+      out = part;
+      continue;
+    }
+
+    const prev = out[out.length - 1];
+    const next = part[0];
+    const hasWhitespaceBoundary = /\s/.test(prev) || /\s/.test(next);
+    const alphaNumBoundary = /[A-Za-z0-9]/.test(prev) && /[A-Za-z0-9]/.test(next);
+    const cjkBoundary = /[\u4e00-\u9fff]/.test(prev) && /[\u4e00-\u9fff]/.test(next);
+
+    if (hasWhitespaceBoundary || alphaNumBoundary || cjkBoundary) {
+      out += part;
+    } else {
+      out += ` ${part}`;
+    }
+  }
+  return out;
+}
+
 export function extractText(): string {
   const textNodes = extractTextNodes();
-  return textNodes.map(node => node.text).join(' ');
+  return joinForAnalysis(textNodes.map(node => node.text));
 }
 
 const BLOCK_TAGS = new Set([
@@ -219,7 +243,7 @@ export function extractParagraphs(): ParagraphInfo[] {
 
   for (const leaf of leaves) {
     const textNodes = extractTextNodesFromNodes([leaf]);
-    const text = textNodes.map(n => n.text).join(' ').trim();
+    const text = joinForAnalysis(textNodes.map(n => n.text)).trim();
     if (text.length >= 10) {
       const id = `p-${idx++}`;
       leaf.setAttribute('data-paragraph-id', id);

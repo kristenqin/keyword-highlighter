@@ -62,3 +62,11 @@ def load_domain_words(path: str = _DEFAULT_DOMAIN_WORDS) -> dict[str, float]:
 def split_sentences(text: str) -> list[str]:
     parts = re.split(r"[。！？；\n]+", text)
     return [p.strip() for p in parts if p.strip()]
+
+
+def detect_language(text: str) -> str:
+    """Return 'zh' if >10% of chars are Chinese, else 'en'."""
+    if not text:
+        return "en"
+    chinese_chars = sum(1 for c in text if "\u4e00" <= c <= "\u9fff")
+    return "zh" if chinese_chars / len(text) > 0.10 else "en"
