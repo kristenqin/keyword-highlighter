@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyword Highlighter | 中文网页关键词高亮插件</title>
+  <meta
+    name="description"
+    content="Keyword Highlighter 是一个面向中文阅读场景的浏览器插件，帮助用户自动高亮网页关键词，更快扫读文章、筛选信息、抓住重点。"
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Keyword Highlighter 首页">
+        <span class="brand-mark"></span>
+        <span class="brand-text">Keyword Highlighter</span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="#comparison">效果</a>
+        <a href="#features">功能</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="header-cta" href="#cta">立即体验</a>
+    </header>
+
+    <main id="top">
+      <section class="hero section">
+        <div class="hero-copy">
+          <p class="eyebrow">CHROME EXTENSION FOR CHINESE READING</p>
+          <h1>让中文网页一眼看出重点</h1>
+          <p class="hero-lead">
+            自动识别并高亮网页中的关键词，帮你更快扫读文章、筛选信息、抓住重点。
+          </p>
+          <p class="hero-note">
+            支持本地词典，可选云端分析，不依赖 AI 大模型。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#cta">立即体验</a>
+            <a class="button button-secondary" href="#comparison">查看效果</a>
+          </div>
+          <ul class="hero-points">
+            <li>适合资讯、博客、教程、知识型网页</li>
+            <li>本地模式可独立运行</li>
+            <li>保留你的阅读节奏与判断权</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="article-card">
+              <div class="article-meta">行业观察 / 6 min read</div>
+              <h2>如何在信息密集网页里快速抓住真正重要的概念</h2>
+              <p>
+                当一篇文章同时出现
+                <mark>关键词提取</mark>、
+                <mark>阅读效率</mark>、
+                <mark>本地词典</mark>
+                和
+                <mark>高亮策略</mark>
+                时，读者会更容易建立对内容结构的判断。
+              </p>
+              <p>
+                `Keyword Highlighter` 通过
+                <mark>规则</mark>、
+                <mark>词典</mark>
+                与
+                <mark>统计方法</mark>
+                辅助你完成第一轮筛选，让重点在原文里自然浮现。
+              </p>
+            </div>
+          </div>
+
+          <aside class="popup-card">
+            <div class="popup-header">
+              <span class="popup-dot"></span>
+              <span>Keyword Highlighter</span>
+            </div>
+            <div class="popup-row">
+              <span>启用状态</span>
+              <strong>已开启</strong>
+            </div>
+            <div class="popup-row">
+              <span>本地词典</span>
+              <strong>18 个关键词</strong>
+            </div>
+            <div class="popup-row">
+              <span>云端分析</span>
+              <strong>按需使用</strong>
+            </div>
+            <button type="button">开始高亮</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="value-strip section section-tight">
+        <div class="value-card">
+          <h3>网页信息太多，重点太散</h3>
+          <p>内容越来越长，真正值得关注的部分却越来越难第一眼识别。</p>
+        </div>
+        <div class="value-card">
+          <h3>扫读很快，但判断很慢</h3>
+          <p>不是没有看，而是很难迅速判断这篇内容是否值得继续投入时间。</p>
+        </div>
+        <div class="value-card">
+          <h3>你需要的不是更多内容</h3>
+          <p>你需要的是一种更轻量、更克制的方式，让重点自然出现在眼前。</p>
+        </div>
+      </section>
+
+      <section id="comparison" class="comparison section">
+        <div class="section-heading">
+          <p class="eyebrow">BEFORE / AFTER</p>
+          <h2>不替你总结全文，只帮你更快进入重点</h2>
+          <p>
+            你看到的仍然是原始网页，只是核心概念、主题词和关键信息被更清晰地标了出来。
+          </p>
+        </div>
+
+        <div class="comparison-grid">
+          <article class="comparison-card muted">
+            <div class="comparison-label">高亮前</div>
+            <p>
+              在信息密集的中文网页里，段落、概念、人物和关键术语往往挤在一起。用户即使快速浏览，也很难第一时间判断文章的核心主题。
+            </p>
+            <p>
+              结果通常是来回扫视、重复确认、阅读节奏被打断。
+            </p>
+          </article>
+
+          <article class="comparison-card active">
+            <div class="comparison-label">高亮后</div>
+            <p>
+              在同一段内容中，
+              <mark>核心概念</mark>、
+              <mark>主题词</mark>、
+              <mark>重点术语</mark>
+              和
+              <mark>高价值信息</mark>
+              会更容易进入视线，帮助用户快速完成第一轮阅读判断。
+            </p>
+            <p>
+              重点不是“替你读”，而是把你的注意力更快拉到值得读的地方。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="scenarios section">
+        <div class="section-heading">
+          <p class="eyebrow">SCENARIOS</p>
+          <h2>适合这些阅读场景</h2>
+        </div>
+
+        <div class="scenario-grid">
+          <article class="scenario-card">
+            <span class="scenario-index">01</span>
+            <h3>读长文章时先抓重点</h3>
+            <p>先看高亮词，再决定是否细读，减少被冗长内容拖住节奏。</p>
+          </article>
+          <article class="scenario-card">
+            <span class="scenario-index">02</span>
+            <h3>浏览资讯时快速判断价值</h3>
+            <p>更快捕捉主题、事件、人物与核心概念，节省大量筛选时间。</p>
+          </article>
+          <article class="scenario-card">
+            <span class="scenario-index">03</span>
+            <h3>学习专业内容时沉淀词典</h3>
+            <p>把领域关键词加入本地词典，逐步形成更贴合你的阅读辅助系统。</p>
+          </article>
+          <article class="scenario-card">
+            <span class="scenario-index">04</span>
+            <h3>面对高信息密度网页更从容</h3>
+            <p>减少无效扫视，让注意力留给真正重要的部分。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="features" class="features section">
+        <div class="feature-copy">
+          <div class="section-heading align-left">
+            <p class="eyebrow">FEATURES</p>
+            <h2>简单，但很实用</h2>
+            <p>围绕真实网页阅读流程设计，不做过度包装，也不制造多余负担。</p>
+          </div>
+
+          <div class="feature-list">
+            <article>
+              <h3>关键词自动高亮</h3>
+              <p>快速标出网页中的重点词汇，让扫读成本明显下降。</p>
+            </article>
+            <article>
+              <h3>本地词典管理</h3>
+              <p>把你关心的词加入词典，让高亮更贴合自己的阅读目标。</p>
+            </article>
+            <article>
+              <h3>启用与关闭自由切换</h3>
+              <p>需要时开启，不需要时一键关闭，保留原始阅读体验。</p>
+            </article>
+            <article>
+              <h3>高亮颜色可调</h3>
+              <p>根据视觉习惯调整样式，兼顾醒目与舒适。</p>
+            </article>
+            <article>
+              <h3>云端分析增强</h3>
+              <p>在本地能力之外，按需获得更强的关键词提取支持。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="feature-panel" aria-hidden="true">
+          <div class="panel-window">
+            <div class="panel-header">
+              <span class="panel-title">插件控制面板</span>
+              <span class="panel-version">v0.1.0</span>
+            </div>
+            <div class="panel-group">
+              <div class="panel-row">
+                <span>启用高亮</span>
+                <span class="switch on"></span>
+              </div>
+              <div class="panel-row">
+                <span>高亮颜色</span>
+                <span class="swatch"></span>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <span class="mini-button active">刷新高亮</span>
+              <span class="mini-button success">云端分析</span>
+              <span class="mini-button">清除高亮</span>
+            </div>
+            <div class="panel-dict">
+              <div class="panel-subtitle">本地词典</div>
+              <div class="dict-tag-row">
+                <span>阅读效率</span>
+                <span>关键词提取</span>
+                <span>浏览器插件</span>
+                <span>中文网页</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust section">
+        <div class="section-heading">
+          <p class="eyebrow">TRUST</p>
+          <h2>可控、轻量、值得放心</h2>
+        </div>
+
+        <div class="trust-grid">
+          <article class="trust-card">
+            <h3>不依赖 AI 大模型</h3>
+            <p>基于规则、词典和统计方法工作，结果更可解释，使用成本更可控。</p>
+          </article>
+          <article class="trust-card">
+            <h3>本地模式可独立使用</h3>
+            <p>不把核心体验完全建立在在线服务之上，阅读过程更稳定。</p>
+          </article>
+          <article class="trust-card">
+            <h3>云端分析按需使用</h3>
+            <p>增强能力是补充，不是强依赖，你可以按场景决定是否开启。</p>
+          </article>
+          <article class="trust-card">
+            <h3>专注辅助阅读</h3>
+            <p>不接管网页内容，不重写结论，只帮你把重点更清楚地呈现出来。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="faq" class="faq section">
+        <div class="faq-copy">
+          <p class="eyebrow">FAQ</p>
+          <h2>常见问题</h2>
+          <p>先把安装前最常见的顾虑说清楚。</p>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>一定要联网吗？</summary>
+            <p>不一定。本地能力可以独立使用，云端分析是可选增强。</p>
+          </details>
+          <details>
+            <summary>可以自定义关键词吗？</summary>
+            <p>可以。你可以维护自己的本地词典，让高亮更符合个人阅读目标。</p>
+          </details>
+          <details>
+            <summary>和 AI 摘要工具有什么不同？</summary>
+            <p>AI 摘要会生成概括内容，而这个插件是帮助你在原文中更快发现重点。</p>
+          </details>
+          <details>
+            <summary>适合哪些网页？</summary>
+            <p>更适合中文资讯、博客、教程、知识内容和信息密度较高的网页。</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="cta" class="cta section">
+        <div class="cta-card">
+          <p class="eyebrow">READY TO TRY</p>
+          <h2>把重点从信息里提出来</h2>
+          <p>
+            如果你经常阅读中文网页、整理信息、筛选内容，`Keyword Highlighter`
+            能帮你更快进入重点，减少无效阅读。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="../extension/dist/">查看插件构建产物</a>
+            <a class="button button-secondary" href="../README.md">查看项目说明</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
